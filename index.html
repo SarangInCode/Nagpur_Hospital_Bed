@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nagpur Hospital Bed Booking | स्वास्थ्य सेवा</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="app-logo">
+                    <span class="logo-icon">🏥</span>
+                    <h1>नागपुर हॉस्पिटल</h1>
+                    <p>Nagpur Hospital Bed Booking</p>
+                </div>
+            </div>
+            
+            <div class="language-selector">
+                <button class="btn btn--outline btn--sm" onclick="toggleLanguage()">
+                    <span id="langToggle">हिंदी</span>
+                </button>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label class="form-label" data-en="Mobile Number" data-hi="मोबाइल नंबर">Mobile Number</label>
+                    <input type="tel" id="mobileNumber" class="form-control" placeholder="+91 XXXXXXXXXX" required>
+                    <div class="error-message" id="mobileError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-en="Full Name" data-hi="पूरा नाम">Full Name</label>
+                    <input type="text" id="fullName" class="form-control" placeholder="Enter your full name" required>
+                </div>
+                
+                <button type="submit" class="btn btn--primary btn--full-width">
+                    <span data-en="Enter Dashboard" data-hi="डैशबोर्ड में प्रवेश करें">Enter Dashboard</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboardScreen" class="screen">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="app-title">
+                    <span class="logo-icon">🏥</span>
+                    <span data-en="Nagpur Hospitals" data-hi="नागपुर अस्पताल">Nagpur Hospitals</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn--outline btn--sm" onclick="toggleLanguage()">
+                        <span id="langToggleDash">हिंदी</span>
+                    </button>
+                    <button class="btn btn--secondary btn--sm" onclick="showEmergency()">
+                        <span data-en="🚨 Emergency" data-hi="🚨 आपातकाल">🚨 Emergency</span>
+                    </button>
+                    <button class="btn btn--outline btn--sm" onclick="logout()">
+                        <span data-en="Logout" data-hi="लॉगआउट">Logout</span>
+                    </button>
+                </div>
+            </div>
+            <div class="user-info">
+                <span data-en="Welcome," data-hi="स्वागत है,">Welcome,</span> 
+                <span id="userName"></span>
+                <span class="location">📍 Nagpur, Maharashtra</span>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🛏️</div>
+                    <div class="stat-info">
+                        <h3 id="totalBeds">0</h3>
+                        <p data-en="Available Beds" data-hi="उपलब्ध बिस्तर">Available Beds</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍⚕️</div>
+                    <div class="stat-info">
+                        <h3 id="totalDoctors">0</h3>
+                        <p data-en="Available Doctors" data-hi="उपलब्ध डॉक्टर">Available Doctors</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👩‍⚕️</div>
+                    <div class="stat-info">
+                        <h3 id="totalNurses">0</h3>
+                        <p data-en="Available Nurses" data-hi="उपलब्ध नर्स">Available Nurses</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏥</div>
+                    <div class="stat-info">
+                        <h3 id="totalHospitals">0</h3>
+                        <p data-en="Hospitals" data-hi="अस्पताल">Hospitals</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filters-section card">
+                <div class="card__body">
+                    <h3 data-en="Filter Hospitals" data-hi="अस्पताल फ़िल्टर">Filter Hospitals</h3>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label class="form-label" data-en="Bed Type" data-hi="बिस्तर प्रकार">Bed Type</label>
+                            <select id="bedTypeFilter" class="form-control">
+                                <option value="" data-en="All Types" data-hi="सभी प्रकार">All Types</option>
+                                <option value="general" data-en="General Ward" data-hi="सामान्य वार्ड">General Ward</option>
+                                <option value="icu" data-en="ICU" data-hi="आईसीयू">ICU</option>
+                                <option value="emergency" data-en="Emergency" data-hi="आपातकाल">Emergency</option>
+                                <option value="maternity" data-en="Maternity" data-hi="मातृत्व">Maternity</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="form-label" data-en="Specialty" data-hi="विशेषता">Specialty</label>
+                            <select id="specialtyFilter" class="form-control">
+                                <option value="" data-en="All Specialties" data-hi="सभी विशेषताएं">All Specialties</option>
+                                <option value="cardiology" data-en="Cardiology" data-hi="हृदय रोग">Cardiology</option>
+                                <option value="neurology" data-en="Neurology" data-hi="न्यूरोलॉजी">Neurology</option>
+                                <option value="orthopedics" data-en="Orthopedics" data-hi="हड्डी रोग">Orthopedics</option>
+                                <option value="pediatrics" data-en="Pediatrics" data-hi="बाल रोग">Pediatrics</option>
+                                <option value="gynecology" data-en="Gynecology" data-hi="स्त्री रोग">Gynecology</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="form-label" data-en="Distance" data-hi="दूरी">Distance</label>
+                            <select id="distanceFilter" class="form-control">
+                                <option value="" data-en="Any Distance" data-hi="कोई भी दूरी">Any Distance</option>
+                                <option value="5" data-en="Within 5 km" data-hi="5 किमी के भीतर">Within 5 km</option>
+                                <option value="10" data-en="Within 10 km" data-hi="10 किमी के भीतर">Within 10 km</option>
+                                <option value="20" data-en="Within 20 km" data-hi="20 किमी के भीतर">Within 20 km</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hospital Listings -->
+            <div class="hospitals-section">
+                <div class="section-header">
+                    <h2 data-en="Available Hospitals" data-hi="उपलब्ध अस्पताल">Available Hospitals</h2>
+                    <div class="view-toggle">
+                        <button class="btn btn--outline btn--sm" onclick="toggleView('list')" id="listViewBtn">
+                            📋 <span data-en="List" data-hi="सूची">List</span>
+                        </button>
+                        <button class="btn btn--outline btn--sm" onclick="toggleView('map')" id="mapViewBtn">
+                            🗺️ <span data-en="Map" data-hi="मैप">Map</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="hospitalsList" class="hospitals-grid">
+                    <!-- Hospital cards will be dynamically generated -->
+                </div>
+                
+                <div id="hospitalsMap" class="map-container hidden">
+                    <div class="map-placeholder">
+                        <h3 data-en="Interactive Map View" data-hi="इंटरैक्टिव मैप व्यू">Interactive Map View</h3>
+                        <p data-en="Hospital locations in Nagpur" data-hi="नागपुर में अस्पताल स्थान">Hospital locations in Nagpur</p>
+                        <div id="mapPoints"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hospital Details Modal -->
+    <div id="hospitalModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalHospitalName"></h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="hospital-info">
+                    <p><strong data-en="Address:" data-hi="पता:">Address:</strong> <span id="modalAddress"></span></p>
+                    <p><strong data-en="Phone:" data-hi="फोन:">Phone:</strong> <span id="modalPhone"></span></p>
+                    <p><strong data-en="Type:" data-hi="प्रकार:">Type:</strong> <span id="modalType"></span></p>
+                    <p><strong data-en="Distance:" data-hi="दूरी:">Distance:</strong> <span id="modalDistance"></span></p>
+                    <p><strong data-en="Rating:" data-hi="रेटिंग:">Rating:</strong> <span id="modalRating"></span></p>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showTab('beds')" data-en="Beds" data-hi="बिस्तर">Beds</button>
+                    <button class="tab-btn" onclick="showTab('doctors')" data-en="Doctors" data-hi="डॉक्टर">Doctors</button>
+                    <button class="tab-btn" onclick="showTab('nurses')" data-en="Nurses" data-hi="नर्स">Nurses</button>
+                </div>
+                
+                <div id="bedsTab" class="tab-content active">
+                    <div id="bedsInfo"></div>
+                    <button class="btn btn--primary" onclick="bookBed()" data-en="Book Bed" data-hi="बिस्तर बुक करें">Book Bed</button>
+                </div>
+                
+                <div id="doctorsTab" class="tab-content">
+                    <div id="doctorsInfo"></div>
+                </div>
+                
+                <div id="nursesTab" class="tab-content">
+                    <div id="nursesInfo"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-en="Book Bed" data-hi="बिस्तर बुक करें">Book Bed</h3>
+                <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label class="form-label" data-en="Patient Name" data-hi="मरीज़ का नाम">Patient Name</label>
+                        <input type="text" id="patientName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-en="Age" data-hi="उम्र">Age</label>
+                        <input type="number" id="patientAge" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-en="Gender" data-hi="लिंग">Gender</label>
+                        <select id="patientGender" class="form-control" required>
+                            <option value="" data-en="Select Gender" data-hi="लिंग चुनें">Select Gender</option>
+                            <option value="male" data-en="Male" data-hi="पुरुष">Male</option>
+                            <option value="female" data-en="Female" data-hi="महिला">Female</option>
+                            <option value="other" data-en="Other" data-hi="अन्य">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-en="Bed Type" data-hi="बिस्तर प्रकार">Bed Type</label>
+                        <select id="bookingBedType" class="form-control" required>
+                            <option value="general" data-en="General Ward" data-hi="सामान्य वार्ड">General Ward</option>
+                            <option value="icu" data-en="ICU" data-hi="आईसीयू">ICU</option>
+                            <option value="emergency" data-en="Emergency" data-hi="आपातकाल">Emergency</option>
+                            <option value="maternity" data-en="Maternity" data-hi="मातृत्व">Maternity</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-en="Contact Number" data-hi="संपर्क नंबर">Contact Number</label>
+                        <input type="tel" id="contactNumber" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width" data-en="Confirm Booking" data-hi="बुकिंग की पुष्टि करें">Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Modal -->
+    <div id="emergencyModal" class="modal hidden">
+        <div class="modal-content emergency-modal">
+            <div class="modal-header emergency-header">
+                <h3>🚨 <span data-en="Emergency Services" data-hi="आपातकालीन सेवाएं">Emergency Services</span></h3>
+                <button class="modal-close" onclick="closeEmergencyModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="emergency-options">
+                    <div class="emergency-card" onclick="callEmergency('108')">
+                        <div class="emergency-icon">🚑</div>
+                        <h4 data-en="Ambulance" data-hi="एम्बुलेंस">Ambulance</h4>
+                        <p data-en="Call 108" data-hi="108 पर कॉल करें">Call 108</p>
+                    </div>
+                    <div class="emergency-card" onclick="callEmergency('102')">
+                        <div class="emergency-icon">🏥</div>
+                        <h4 data-en="Medical Emergency" data-hi="मेडिकल इमरजेंसी">Medical Emergency</h4>
+                        <p data-en="Call 102" data-hi="102 पर कॉल करें">Call 102</p>
+                    </div>
+                    <div class="emergency-card" onclick="findNearestHospital()">
+                        <div class="emergency-icon">📍</div>
+                        <h4 data-en="Nearest Hospital" data-hi="निकटतम अस्पताल">Nearest Hospital</h4>
+                        <p data-en="Find Now" data-hi="अभी खोजें">Find Now</p>
+                    </div>
+                </div>
+                <div id="emergencyHospitals"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header success-header">
+                <h3>✅ <span data-en="Booking Confirmed" data-hi="बुकिंग की पुष्टि">Booking Confirmed</span></h3>
+                <button class="modal-close" onclick="closeSuccessModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="confirmationDetails"></div>
+                <button class="btn btn--primary btn--full-width" onclick="closeSuccessModal()" data-en="Close" data-hi="बंद करें">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
